@@ -1,443 +1,462 @@
-import React, { useState, useEffect } from 'react';
-import { BookOpen, Star, Trophy, Award, Smile, ChevronRight, XCircle, GraduationCap } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Asesmen Sumatif</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
-// --- DATA MATA PELAJARAN ---
-const SUBJECTS = [
-  "Pendidikan Agama",
-  "Pendidikan Pancasila",
-  "Bahasa Indonesia",
-  "Matematika",
-  "Ilmu Pengetahuan Alam & Sosial",
-  "Seni Budaya",
-  "Pendidikan Jasmani (PJOK)",
-  "Bahasa Inggris",
-  "PKLH"
-];
-
-// --- DATA MURID ---
-const STUDENTS_DATA = [
-  { nis: '2932', name: 'ADRYAN DWI PERMANA', grades: [69, 64, 72, 80, 84, 82, 83, 88, 60], total: 682, avg: 76, nins: '3137148016', s: 0, i: 0, a: 0, extra: '-' },
-  { nis: '2933', name: 'AFIDENAYA RAMADANI PRAYOGA', grades: [64, 92, 88, 85, 84, 84, 83, 100, 80], total: 760, avg: 84, nins: '3144649176', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2934', name: 'AGASTYA SAFI\'I', grades: [63, 68, 96, 65, 76, 81, 81, 100, 68], total: 698, avg: 78, nins: '3143650243', s: 0, i: 0, a: 0, extra: '-' },
-  { nis: '3002', name: 'ALHAFIZUL MUQIT', grades: [53, 72, 64, 45, 84, 81, 75, 80, 60], total: 614, avg: 68, nins: '3150000303', s: 3, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2935', name: 'AULIA AGUSTIN', grades: [38, 96, 64, 45, 84, 76, 79, 36, 68], total: 586, avg: 65, nins: '3147428953', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2936', name: 'AZIFA MAUDY CIKDIN', grades: [85, 100, 96, 50, 88, 77, 77, 92, 88], total: 753, avg: 84, nins: '0146499554', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2937', name: 'AZKA ALDRIC RIZKY PRATAMA', grades: [54, 100, 100, 65, 96, 83, 81, 96, 100], total: 775, avg: 86, nins: '3143051973', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2938', name: 'CLEO GHANIYYAH PUTRI MARSAID', grades: [65, 68, 84, 85, 88, 77, 75, 84, 80], total: 706, avg: 78, nins: '0157139822', s: 0, i: 0, a: 0, extra: '-' },
-  { nis: '2939', name: 'DAFFASYA DIRGA PUTRA AL VARO', grades: [79, 100, 88, 50, 92, 81, 76, 100, 100], total: 766, avg: 85, nins: '0149584855', s: 0, i: 0, a: 0, extra: '-' },
-  { nis: '2940', name: 'DARRY AZZALFA DZIKRA', grades: [56, 96, 72, 75, 92, 81, 81, 72, 88], total: 713, avg: 79, nins: '3146518005', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2942', name: 'ELVINA AZNI', grades: [49, 68, 72, 45, 76, 77, 77, 72, 68], total: 604, avg: 67, nins: '3142778595', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2943', name: 'FADHIL MUHAMMAD AZHAR', grades: [64, 100, 100, 95, 96, 87, 81, 92, 96], total: 811, avg: 90, nins: '3149225246', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2944', name: 'FAHREZA KHALIFA DZAKY', grades: [73, 100, 88, 90, 96, 85, 79, 96, 72], total: 779, avg: 87, nins: '0149847351', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2946', name: 'HESTI OLIVIA NURJUMIANSYAH', grades: [44, 52, 60, 60, 40, 76, 77, 44, 32], total: 485, avg: 54, nins: '3144655075', s: 3, i: 0, a: 0, extra: '-' },
-  { nis: '3062', name: 'KHUMAIRO APRILIA KASIM', grades: [75, 100, 76, 70, 96, 79, 83, 96, 72], total: 747, avg: 83, nins: '0157235723', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2947', name: 'MALIKA ASSYABIYA RAFIFA', grades: [90, 100, 100, 95, 92, 85, 83, 100, 96], total: 841, avg: 93, nins: '0145538802', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2949', name: 'MUHAMAD BAGAS WICAKSONO', grades: [49, 100, 92, 65, 96, 80, 89, 92, 76], total: 739, avg: 82, nins: '3143669160', s: 0, i: 0, a: 0, extra: '-' },
-  { nis: '2948', name: 'MUHAMMAD ALTHAF EL FARIZA', grades: [49, 84, 76, 80, 92, 76, 75, 88, 80], total: 700, avg: 78, nins: '3145250511', s: 2, i: 0, a: 0, extra: '-' },
-  { nis: '3067', name: 'MUHAMMAD FAHMI', grades: [28, 52, 72, 40, 36, 76, 75, 32, 28], total: 439, avg: 49, nins: '3131157241', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2950', name: 'MUKHAMMAD WAHYU KURNIAWAN', grades: [33, 88, 60, 45, 84, 78, 79, 64, 24], total: 555, avg: 62, nins: '3143718628', s: 4, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2951', name: 'RACHEL ZAVANIA', grades: [80, 96, 68, 65, 96, 79, 87, 96, 56], total: 723, avg: 80, nins: '3145536204', s: 0, i: 0, a: 0, extra: '-' },
-  { nis: '2952', name: 'RADHIKA ADITYA SUSANTO', grades: [59, 100, 100, 75, 92, 84, 79, 100, 92], total: 781, avg: 87, nins: '0141551797', s: 2, i: 0, a: 0, extra: '-' },
-  { nis: '2954', name: 'RAFA ADITYA PRATAMA', grades: [64, 100, 92, 80, 96, 82, 77, 88, 100], total: 779, avg: 87, nins: '3156092242', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2955', name: 'RAISYA AQILLA AZ ZAHRA', grades: [58, 60, 92, 65, 88, 80, 79, 76, 84], total: 682, avg: 76, nins: '3146794884', s: 2, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2956', name: 'RENDI PUTRA WAHYUDI', grades: [44, 92, 92, 70, 88, 79, 75, 56, 36], total: 632, avg: 70, nins: '3150847382', s: 2, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2957', name: 'SHAKILA AZRA MARDHIYAH', grades: [94, 100, 100, 100, 96, 86, 81, 100, 100], total: 857, avg: 95, nins: '0149076489', s: 2, i: 0, a: 0, extra: 'Pramuka (Baik)' },
-  { nis: '2958', name: 'VAREEL SAPUTRA', grades: [79, 72, 80, 80, 92, 82, 79, 96, 72], total: 732, avg: 81, nins: '3140372633', s: 4, i: 0, a: 0, extra: '-' },
-  { nis: '2870', name: 'YOGA WAHYU DARMAWAN', grades: [44, 56, 68, 70, 56, 80, 81, 60, 56], total: 571, avg: 63, nins: '3122801815', s: 4, i: 0, a: 0, extra: '-' }
-];
-
-export default function App() {
-  const [nisInput, setNisInput] = useState('');
-  const [currentUser, setCurrentUser] = useState(null);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [isOpen, setIsOpen] = useState(false); // Controls the book flip animation
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-    const student = STUDENTS_DATA.find(s => s.nis === nisInput.trim());
-    if (student) {
-      setErrorMsg('');
-      setCurrentUser(student);
-      // Trigger opening animation after slight delay for better UX
-      setTimeout(() => setIsOpen(true), 100); 
-    } else {
-      setErrorMsg('NIS tidak ditemukan. Silakan coba lagi.');
+  <style>
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
-  };
-
-  const handleLogout = () => {
-    setIsOpen(false);
-    setTimeout(() => {
-      setCurrentUser(null);
-      setNisInput('');
-    }, 800); // Wait for flip animation to finish before clearing data
-  };
-
-  // Fungsi untuk membuat teks motivasi yang dipersonalisasi
-  const generateMotivationText = (grades, studentName) => {
-    const excellent = [];
-    const good = [];
-    const improve = [];
-
-    grades.forEach((grade, index) => {
-      if (grade >= 90) excellent.push(SUBJECTS[index]);
-      else if (grade >= 80) good.push(SUBJECTS[index]);
-      else improve.push(SUBJECTS[index]);
-    });
-
-    let text = `Halo, ${studentName}! Pak Rahmat bangga dengan usahamu semester ini. `;
     
-    if (excellent.length > 0) {
-      text += `🌟 Luar biasa! Pertahankan prestasimu yang gemilang di mata pelajaran ${excellent.join(', ')}. `;
+    .perspective-container { perspective: 2500px; }
+    .flip-card-inner {
+      transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+      transform-style: preserve-3d;
     }
-    if (good.length > 0) {
-      text += `👍 Sudah bagus! Tingkatkan lagi belajarnya di pelajaran ${good.join(', ')} agar nilainya bisa lebih maksimal ya. `;
+    .is-flipped { transform: rotateY(-180deg); }
+    .flip-card-front, .flip-card-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
-    if (improve.length > 0) {
-      text += `💪 Yuk, lebih semangat lagi dan jangan pantang menyerah belajarnya di pelajaran ${improve.join(', ')}, Bapak yakin kamu pasti bisa jauh lebih baik! `;
+    .flip-card-back { transform: rotateY(180deg); }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(10deg); }
+      100% { transform: translateY(0) rotate(0deg); }
     }
+    .floating-anim { animation: float infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-sky-100 min-h-screen flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
 
-    text += "Teruslah bersinar dan capai cita-citamu!";
-    return text;
-  };
+  <!-- Background Animasi (Digenerate oleh JS) -->
+  <div id="animated-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-sky-100 opacity-20"></div>
 
-  // Komponen Latar Belakang Animasi Ceria
-  const AnimatedBackground = () => (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 bg-sky-100">
-      <div className="absolute inset-0 opacity-20">
-        {[...Array(15)].map((_, i) => (
-          <Star 
-            key={`star-${i}`} 
-            className="absolute text-yellow-400 floating-anim"
-            size={Math.random() * 30 + 10}
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${Math.random() * 10 + 10}s`
-            }}
-          />
-        ))}
-        {[...Array(8)].map((_, i) => (
-          <BookOpen 
-            key={`book-${i}`} 
-            className="absolute text-blue-400 floating-anim"
-            size={Math.random() * 40 + 20}
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${Math.random() * 10 + 15}s`
-            }}
-          />
-        ))}
-        {[...Array(5)].map((_, i) => (
-          <GraduationCap 
-            key={`cap-${i}`} 
-            className="absolute text-green-400 floating-anim"
-            size={Math.random() * 35 + 15}
-            style={{
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${Math.random() * 10 + 12}s`
-            }}
-          />
-        ))}
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen font-sans flex items-center justify-center p-4 sm:p-8 relative">
-      {/* Custom Styles for 3D Flip and Floating Animations */}
-      <style>{`
-        .perspective-container { perspective: 2500px; }
-        .flip-card-inner {
-          transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
-          transform-style: preserve-3d;
-        }
-        .is-flipped { transform: rotateY(-180deg); }
-        .flip-card-front, .flip-card-back {
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
-        }
-        .flip-card-back { transform: rotateY(180deg); }
-        
-        @keyframes float {
-          0% { transform: translateY(0) rotate(0deg); }
-          50% { transform: translateY(-20px) rotate(10deg); }
-          100% { transform: translateY(0) rotate(0deg); }
-        }
-        .floating-anim { animation: float infinite ease-in-out; }
-      `}</style>
-
-      <AnimatedBackground />
-
-      <div className="perspective-container w-full max-w-4xl z-10">
-        <div className={`flip-card-inner relative w-full ${isOpen ? 'is-flipped' : ''}`} style={{ minHeight: '85vh' }}>
+  <!-- Main Container -->
+  <div class="perspective-container w-full max-w-4xl z-10">
+    <div id="flip-card" class="flip-card-inner relative w-full" style="min-height: 85vh;">
+      
+      <!-- ==================== BAGIAN DEPAN (COVER & LOGIN) ==================== -->
+      <div class="flip-card-front absolute inset-0 flex items-center justify-center">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col w-full h-full max-h-[800px] border-8 border-white ring-4 ring-blue-200">
           
-          {/* ==================== BAGIAN DEPAN (COVER & LOGIN) ==================== */}
-          <div className="flip-card-front absolute inset-0 flex items-center justify-center">
-            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col w-full h-full max-h-[800px] border-8 border-white ring-4 ring-blue-200">
-              
-              {/* Header Image Full Memanjang */}
-              <div className="w-full h-40 sm:h-56 relative flex-shrink-0">
-                <img 
-                  src="https://i.imgur.com/LYL8GI9.jpg" 
-                  alt="Kegiatan Sekolah" 
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-blue-900/60 to-transparent"></div>
-              </div>
+          <!-- Header Image Full Memanjang -->
+          <div class="w-full h-40 sm:h-56 relative flex-shrink-0">
+            <img src="https://i.imgur.com/LYL8GI9.jpg" alt="Kegiatan Sekolah" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-blue-900/60 to-transparent"></div>
+          </div>
 
-              {/* Konten Bawah (Split Kiri-Kanan) */}
-              <div className="flex flex-col md:flex-row flex-1 overflow-hidden relative">
-                
-                {/* Sisi Kiri Cover */}
-                <div className="bg-gradient-to-br from-blue-500 to-blue-700 md:w-1/2 p-6 sm:p-10 flex flex-col items-center justify-center text-center text-white relative overflow-hidden">
-                  <div className="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl"></div>
-                  <div className="absolute bottom-0 left-0 -ml-10 -mb-10 w-40 h-40 bg-yellow-300 opacity-20 rounded-full blur-2xl"></div>
-                  
-                  <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold mb-4 drop-shadow-md leading-tight z-10">
-                    Laporan Asesmen Sumatif<br/>Lingkup Materi
-                  </h1>
-                  <p className="text-blue-100 text-lg mb-2 font-medium z-10">Semester Genap 2025/2026</p>
-                  <div className="bg-white/20 px-6 py-2 rounded-full backdrop-blur-sm mt-4 border border-white/30 z-10">
-                    <p className="font-bold tracking-wider">SDN 011 BALIKPAPAN TENGAH</p>
+          <!-- Konten Bawah (Split Kiri-Kanan) -->
+          <div class="flex flex-col md:flex-row flex-1 overflow-hidden relative">
+            
+            <!-- Sisi Kiri Cover -->
+            <div class="bg-gradient-to-br from-blue-500 to-blue-700 md:w-1/2 p-6 sm:p-10 flex flex-col items-center justify-center text-center text-white relative overflow-hidden">
+              <div class="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl"></div>
+              <div class="absolute bottom-0 left-0 -ml-10 -mb-10 w-40 h-40 bg-yellow-300 opacity-20 rounded-full blur-2xl"></div>
+              
+              <h1 class="text-2xl md:text-3xl lg:text-4xl font-extrabold mb-4 drop-shadow-md leading-tight z-10">
+                Laporan Asesmen Sumatif<br>Lingkup Materi
+              </h1>
+              <p class="text-blue-100 text-lg mb-2 font-medium z-10">Semester Genap 2025/2026</p>
+              <div class="bg-white/20 px-6 py-2 rounded-full backdrop-blur-sm mt-4 border border-white/30 z-10">
+                <p class="font-bold tracking-wider">SDN 011 BALIKPAPAN TENGAH</p>
+              </div>
+            </div>
+
+            <!-- Sisi Kanan Cover (Form Login) -->
+            <div class="bg-slate-50 md:w-1/2 p-6 sm:p-8 flex flex-col items-center justify-center overflow-y-auto">
+              <div class="w-full max-w-sm">
+                <div class="text-center mb-6">
+                  <div class="inline-flex items-center justify-center w-16 h-16 mb-4 shadow-sm rounded-full overflow-hidden border-2 border-blue-100 bg-white p-1">
+                    <img src="https://i.imgur.com/g3bcRGb.png" alt="Ikon Senyum" class="w-full h-full object-cover rounded-full">
                   </div>
+                  <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Selamat Datang!</h2>
+                  <p class="text-slate-500 mt-2 text-sm sm:text-base">Mari lihat hasil belajarmu yang luar biasa.</p>
                 </div>
 
-                {/* Sisi Kanan Cover (Form Login) */}
-                <div className="bg-slate-50 md:w-1/2 p-6 sm:p-8 flex flex-col items-center justify-center overflow-y-auto">
-                  <div className="w-full max-w-sm">
-                    <div className="text-center mb-6">
-                      <div className="inline-flex items-center justify-center w-16 h-16 mb-4 shadow-sm rounded-full overflow-hidden border-2 border-blue-100 bg-white p-1">
-                        <img 
-                          src="https://i.imgur.com/g3bcRGb.png" 
-                          alt="Ikon Senyum" 
-                          className="w-full h-full object-cover rounded-full"
-                        />
-                      </div>
-                      <h2 className="text-xl sm:text-2xl font-bold text-slate-800">Selamat Datang!</h2>
-                      <p className="text-slate-500 mt-2 text-sm sm:text-base">Mari lihat hasil belajarmu yang luar biasa.</p>
-                    </div>
-
-                    <form onSubmit={handleLogin} className="space-y-4 sm:space-y-5">
-                      <div>
-                        <label className="block text-sm font-semibold text-slate-700 mb-2">
-                          Nomor Induk Murid (NIS)
-                        </label>
-                        <input
-                          type="text"
-                          value={nisInput}
-                          onChange={(e) => setNisInput(e.target.value)}
-                          placeholder="Masukkan NIS kamu di sini..."
-                          className="w-full px-5 py-3 bg-white border-2 border-blue-100 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-center text-lg sm:text-xl font-bold tracking-widest text-slate-700 shadow-sm"
-                          required
-                        />
-                        {errorMsg && (
-                          <p className="text-red-500 text-sm mt-2 text-center animate-bounce flex items-center justify-center gap-1">
-                            <XCircle size={16} /> {errorMsg}
-                          </p>
-                        )}
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full py-3 px-6 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all flex items-center justify-center gap-2"
-                      >
-                        Buka Laporan <ChevronRight size={24} />
-                      </button>
-                    </form>
-                    
-                    <div className="mt-6 text-center text-xs sm:text-sm text-slate-400 flex items-center justify-center gap-2">
-                      <Star size={14} className="text-yellow-400"/>
-                      Gunakan NIS sebagai password
-                      <Star size={14} className="text-yellow-400"/>
-                    </div>
+                <form id="login-form" class="space-y-4 sm:space-y-5">
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
+                      Nomor Induk Murid (NIS)
+                    </label>
+                    <input
+                      type="text"
+                      id="nis-input"
+                      placeholder="Masukkan NIS kamu di sini..."
+                      class="w-full px-5 py-3 bg-white border-2 border-blue-100 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-center text-lg sm:text-xl font-bold tracking-widest text-slate-700 shadow-sm"
+                      required
+                    >
+                    <p id="error-msg" class="hidden text-red-500 text-sm mt-2 text-center animate-bounce flex items-center justify-center gap-1">
+                      <i data-lucide="x-circle" class="w-4 h-4"></i> <span id="error-text"></span>
+                    </p>
                   </div>
+                  <button
+                    type="submit"
+                    class="w-full py-3 px-6 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl font-bold text-lg shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all flex items-center justify-center gap-2"
+                  >
+                    Buka Laporan <i data-lucide="chevron-right"></i>
+                  </button>
+                </form>
+                
+                <div class="mt-6 text-center text-xs sm:text-sm text-slate-400 flex items-center justify-center gap-2">
+                  <i data-lucide="star" class="w-3.5 h-3.5 text-yellow-400 fill-current"></i>
+                  Gunakan NIS sebagai password
+                  <i data-lucide="star" class="w-3.5 h-3.5 text-yellow-400 fill-current"></i>
                 </div>
               </div>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* ==================== BAGIAN BELAKANG (ISI LAPORAN) ==================== */}
-          <div className="flip-card-back absolute inset-0">
-            {currentUser && (
-              <div className="bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-full border-8 border-blue-50 relative">
-                
-                {/* Header Laporan */}
-                <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 sm:p-8 text-white relative flex-shrink-0">
-                  <div className="absolute top-0 right-0 p-4 opacity-20">
-                    <Award size={100} />
+      <!-- ==================== BAGIAN BELAKANG (ISI LAPORAN) ==================== -->
+      <div class="flip-card-back absolute inset-0">
+        <div id="report-container" class="hidden bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col h-full border-8 border-blue-50 relative">
+          
+          <!-- Header Laporan -->
+          <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 sm:p-8 text-white relative flex-shrink-0">
+            <div class="absolute top-0 right-0 p-4 opacity-20">
+              <i data-lucide="award" class="w-24 h-24 sm:w-32 sm:h-32"></i>
+            </div>
+            <button id="logout-btn" class="absolute top-4 right-4 sm:top-6 sm:right-6 bg-white/20 hover:bg-white/30 p-2 rounded-full backdrop-blur-sm transition-all text-white" title="Tutup Laporan">
+              <i data-lucide="x-circle" class="w-6 h-6"></i>
+            </button>
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end z-10 relative">
+              <div>
+                <h2 class="text-xs sm:text-sm font-bold tracking-widest text-blue-200 uppercase mb-1">Laporan Asesmen Sumatif Lingkup Materi Murid Kelas 5</h2>
+                <h3 id="student-name" class="text-2xl sm:text-3xl font-extrabold mb-1"></h3>
+                <p class="text-blue-100 flex items-center gap-2">
+                  <span class="bg-white/20 px-2 py-1 rounded text-sm">NIS: <span id="student-nis"></span></span>
+                  <span class="bg-white/20 px-2 py-1 rounded text-sm">NISN: <span id="student-nisn"></span></span>
+                </p>
+              </div>
+              <div class="mt-4 sm:mt-0 text-right bg-white/10 p-3 rounded-xl border border-white/20 backdrop-blur-sm">
+                <p class="text-sm text-blue-100">Nilai Rata-rata</p>
+                <p id="student-avg" class="text-3xl font-black text-yellow-300"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Konten Scrollable -->
+          <div class="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-50 relative">
+            <!-- Decorative Elements -->
+            <div class="absolute top-10 right-10 opacity-5 pointer-events-none">
+              <i data-lucide="book-open" style="width: 200px; height: 200px;"></i>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8 max-w-6xl mx-auto">
+              
+              <!-- Kolom Kiri: Tabel Nilai & Kehadiran -->
+              <div class="flex-1 flex flex-col gap-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                  <div class="bg-slate-100 px-6 py-4 border-b border-slate-200 flex items-center gap-2">
+                    <i data-lucide="book-open" class="text-blue-500 w-5 h-5"></i>
+                    <h4 class="font-bold text-slate-700">Rekapitulasi Nilai Sumatif</h4>
                   </div>
-                  <button 
-                    onClick={handleLogout}
-                    className="absolute top-4 right-4 sm:top-6 sm:right-6 bg-white/20 hover:bg-white/30 p-2 rounded-full backdrop-blur-sm transition-all text-white"
-                    title="Tutup Laporan"
-                  >
-                    <XCircle size={24} />
-                  </button>
-                  
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end z-10 relative">
-                    <div>
-                      <h2 className="text-xs sm:text-sm font-bold tracking-widest text-blue-200 uppercase mb-1">Laporan Asesmen Sumatif Lingkup Materi Murid Kelas 5</h2>
-                      <h3 className="text-2xl sm:text-3xl font-extrabold mb-1">{currentUser.name}</h3>
-                      <p className="text-blue-100 flex items-center gap-2">
-                        <span className="bg-white/20 px-2 py-1 rounded text-sm">NIS: {currentUser.nis}</span>
-                        <span className="bg-white/20 px-2 py-1 rounded text-sm">NISN: {currentUser.nins}</span>
-                      </p>
-                    </div>
-                    <div className="mt-4 sm:mt-0 text-right bg-white/10 p-3 rounded-xl border border-white/20 backdrop-blur-sm">
-                      <p className="text-sm text-blue-100">Nilai Rata-rata</p>
-                      <p className="text-3xl font-black text-yellow-300">{currentUser.avg}</p>
-                    </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                      <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-sm">
+                          <th class="py-3 px-6 font-semibold border-b">No</th>
+                          <th class="py-3 px-6 font-semibold border-b">Mata Pelajaran</th>
+                          <th class="py-3 px-6 font-semibold border-b text-center">Nilai Akhir</th>
+                        </tr>
+                      </thead>
+                      <tbody id="grades-table-body">
+                        <!-- Baris tabel di-generate via JavaScript -->
+                      </tbody>
+                      <tfoot class="bg-slate-50 font-bold border-t-2 border-slate-200">
+                        <tr>
+                          <td colspan="2" class="py-4 px-6 text-right text-slate-600">Total Nilai:</td>
+                          <td id="student-total" class="py-4 px-6 text-center text-slate-800 text-lg"></td>
+                        </tr>
+                      </tfoot>
+                    </table>
                   </div>
                 </div>
 
-                {/* Konten Scrollable */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-50 relative">
-                  {/* Decorative Elements */}
-                  <div className="absolute top-10 right-10 opacity-5 pointer-events-none">
-                    <BookOpen size={200} />
-                  </div>
-
-                  <div className="flex flex-col lg:flex-row gap-8 max-w-6xl mx-auto">
-                    
-                    {/* Kolom Kiri: Tabel Nilai & Kehadiran */}
-                    <div className="flex-1 flex flex-col gap-6">
-                      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                        <div className="bg-slate-100 px-6 py-4 border-b border-slate-200 flex items-center gap-2">
-                          <BookOpen className="text-blue-500" size={20} />
-                          <h4 className="font-bold text-slate-700">Rekapitulasi Nilai Sumatif</h4>
+                <!-- Info Tambahan: Kehadiran & Ekstrakurikuler -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden">
+                  <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-400 to-teal-400"></div>
+                  <h4 class="font-bold text-slate-700 flex items-center gap-2 mb-4">
+                    <i data-lucide="book-open" class="text-emerald-500 w-5 h-5"></i>
+                    Kehadiran & Ekstrakurikuler
+                  </h4>
+                  
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-center">
+                      <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Ketidakhadiran</p>
+                      <div class="flex justify-around text-center">
+                        <div>
+                          <p id="absen-s" class="text-xl font-bold text-slate-700">0</p>
+                          <p class="text-xs text-slate-500 mt-1">Sakit (S)</p>
                         </div>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse">
-                            <thead>
-                              <tr className="bg-slate-50 text-slate-500 text-sm">
-                                <th className="py-3 px-6 font-semibold border-b">No</th>
-                                <th className="py-3 px-6 font-semibold border-b">Mata Pelajaran</th>
-                                <th className="py-3 px-6 font-semibold border-b text-center">Nilai Akhir</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {SUBJECTS.map((subject, index) => {
-                                const grade = currentUser.grades[index];
-                                let gradeColor = "text-slate-700";
-                                let gradeBg = "bg-slate-50";
-                                
-                                if (grade >= 90) { gradeColor = "text-green-700"; gradeBg = "bg-green-100"; }
-                                else if (grade >= 80) { gradeColor = "text-blue-700"; gradeBg = "bg-blue-100"; }
-                                else if (grade < 75) { gradeColor = "text-orange-700"; gradeBg = "bg-orange-100"; } // Assume KKM is around 75
-
-                                return (
-                                  <tr key={index} className="hover:bg-slate-50 transition-colors border-b last:border-0">
-                                    <td className="py-3 px-6 text-slate-500">{index + 1}</td>
-                                    <td className="py-3 px-6 font-medium text-slate-700">{subject}</td>
-                                    <td className="py-3 px-6 text-center">
-                                      <span className={`inline-block w-12 text-center py-1 rounded-md font-bold ${gradeColor} ${gradeBg}`}>
-                                        {grade}
-                                      </span>
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                            <tfoot className="bg-slate-50 font-bold border-t-2 border-slate-200">
-                              <tr>
-                                <td colSpan="2" className="py-4 px-6 text-right text-slate-600">Total Nilai:</td>
-                                <td className="py-4 px-6 text-center text-slate-800 text-lg">{currentUser.total}</td>
-                              </tr>
-                            </tfoot>
-                          </table>
+                        <div class="w-px bg-slate-200"></div>
+                        <div>
+                          <p id="absen-i" class="text-xl font-bold text-slate-700">0</p>
+                          <p class="text-xs text-slate-500 mt-1">Izin (I)</p>
                         </div>
-                      </div>
-
-                      {/* Info Tambahan: Kehadiran & Ekstrakurikuler (Dipindah ke bawah tabel) */}
-                      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden">
-                        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-400 to-teal-400"></div>
-                        <h4 className="font-bold text-slate-700 flex items-center gap-2 mb-4">
-                          <BookOpen className="text-emerald-500" size={20} />
-                          Kehadiran & Ekstrakurikuler
-                        </h4>
-                        
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-center">
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Ketidakhadiran</p>
-                            <div className="flex justify-around text-center">
-                              <div>
-                                <p className="text-xl font-bold text-slate-700">{currentUser.s}</p>
-                                <p className="text-xs text-slate-500 mt-1">Sakit (S)</p>
-                              </div>
-                              <div className="w-px bg-slate-200"></div>
-                              <div>
-                                <p className="text-xl font-bold text-slate-700">{currentUser.i}</p>
-                                <p className="text-xs text-slate-500 mt-1">Izin (I)</p>
-                              </div>
-                              <div className="w-px bg-slate-200"></div>
-                              <div>
-                                <p className="text-xl font-bold text-slate-700">{currentUser.a}</p>
-                                <p className="text-xs text-slate-500 mt-1">Alpa (A)</p>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-center items-center text-center">
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ekstrakurikuler</p>
-                            <Award className="text-emerald-500 mb-2 opacity-50" size={32} />
-                            <p className="text-lg font-bold text-emerald-600">{currentUser.extra}</p>
-                          </div>
+                        <div class="w-px bg-slate-200"></div>
+                        <div>
+                          <p id="absen-a" class="text-xl font-bold text-slate-700">0</p>
+                          <p class="text-xs text-slate-500 mt-1">Alpa (A)</p>
                         </div>
                       </div>
                     </div>
-
-                    {/* Kolom Kanan: Pesan Motivasi & Karakter */}
-                    <div className="lg:w-1/3 flex flex-col gap-6">
-                      
-                      {/* Kartu Catatan Guru */}
-                      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden flex-1">
-                        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 to-orange-400"></div>
-                        <h4 className="font-bold text-slate-700 flex items-center gap-2 mb-6">
-                          <Star className="text-yellow-500" size={20} fill="currentColor" />
-                          Catatan & Motivasi Guru
-                        </h4>
-                        
-                        <div className="flex flex-col items-center">
-                          {/* Foto Pak Rahmat */}
-                          <div className="mb-4">
-                            <img 
-                              src="https://i.imgur.com/YurF9t6.jpg" 
-                              alt="Pak Rahmat" 
-                              className="w-24 h-24 rounded-full object-cover border-4 border-blue-100 shadow-md"
-                            />
-                          </div>
-
-                          {/* Bubble Chat */}
-                          <div className="relative bg-blue-50 border border-blue-100 rounded-2xl p-5 shadow-sm">
-                            {/* Segitiga Bubble */}
-                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[12px] border-b-blue-50"></div>
-                            
-                            <p className="text-slate-700 leading-relaxed text-sm sm:text-base text-center">
-                              {generateMotivationText(currentUser.grades, currentUser.name.split(' ')[0])}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Footer Informasi Bawah Kanan */}
-                      <div className="bg-slate-200/50 rounded-xl p-4 text-center text-xs text-slate-500">
-                        <p>Dokumen ini adalah rekapitulasi sah dari SDN 011 Balikpapan Tengah.</p>
-                        <p className="mt-1">© 2026 Kurikulum Merdeka</p>
-                      </div>
-
+                    
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-center items-center text-center">
+                      <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ekstrakurikuler</p>
+                      <i data-lucide="award" class="text-emerald-500 mb-2 opacity-50 w-8 h-8"></i>
+                      <p id="ekskul-text" class="text-lg font-bold text-emerald-600">-</p>
                     </div>
                   </div>
                 </div>
               </div>
-            )}
+
+              <!-- Kolom Kanan: Pesan Motivasi & Karakter -->
+              <div class="lg:w-1/3 flex flex-col gap-6">
+                
+                <!-- Kartu Catatan Guru -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 relative overflow-hidden flex-1">
+                  <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 to-orange-400"></div>
+                  <h4 class="font-bold text-slate-700 flex items-center gap-2 mb-6">
+                    <i data-lucide="star" class="text-yellow-500 w-5 h-5 fill-current"></i>
+                    Catatan & Motivasi Guru
+                  </h4>
+                  
+                  <div class="flex flex-col items-center">
+                    <!-- Foto Pak Rahmat -->
+                    <div class="mb-4">
+                      <img src="https://i.imgur.com/YurF9t6.jpg" alt="Pak Rahmat" class="w-24 h-24 rounded-full object-cover border-4 border-blue-100 shadow-md">
+                    </div>
+
+                    <!-- Bubble Chat -->
+                    <div class="relative bg-blue-50 border border-blue-100 rounded-2xl p-5 shadow-sm w-full">
+                      <!-- Segitiga Bubble -->
+                      <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[12px] border-b-blue-50"></div>
+                      
+                      <p id="motivation-text" class="text-slate-700 leading-relaxed text-sm sm:text-base text-center"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Footer Informasi Bawah Kanan -->
+                <div class="bg-slate-200/50 rounded-xl p-4 text-center text-xs text-slate-500">
+                  <p>Dokumen ini adalah rekapitulasi sah dari SDN 011 Balikpapan Tengah.</p>
+                  <p class="mt-1">© 2026 Kurikulum Merdeka</p>
+                </div>
+
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  );
-}
+  </div>
+
+  <script>
+    // Inisialisasi ikon dari Lucide
+    lucide.createIcons();
+
+    // --- DATA MATA PELAJARAN ---
+    const SUBJECTS = [
+      "Pendidikan Agama",
+      "Pendidikan Pancasila",
+      "Bahasa Indonesia",
+      "Matematika",
+      "Ilmu Pengetahuan Alam & Sosial",
+      "Seni Budaya",
+      "Pendidikan Jasmani (PJOK)",
+      "Bahasa Inggris",
+      "PKLH"
+    ];
+
+    // --- DATA MURID ---
+    const STUDENTS_DATA = [
+      { nis: '2932', name: 'ADRYAN DWI PERMANA', grades: [69, 64, 72, 80, 84, 82, 83, 88, 60], total: 682, avg: 76, nins: '3137148016', s: 0, i: 0, a: 0, extra: '-' },
+      { nis: '2933', name: 'AFIDENAYA RAMADANI PRAYOGA', grades: [64, 92, 88, 85, 84, 84, 83, 100, 80], total: 760, avg: 84, nins: '3144649176', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2934', name: 'AGASTYA SAFI\'I', grades: [63, 68, 96, 65, 76, 81, 81, 100, 68], total: 698, avg: 78, nins: '3143650243', s: 0, i: 0, a: 0, extra: '-' },
+      { nis: '3002', name: 'ALHAFIZUL MUQIT', grades: [53, 72, 64, 45, 84, 81, 75, 80, 60], total: 614, avg: 68, nins: '3150000303', s: 3, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2935', name: 'AULIA AGUSTIN', grades: [38, 96, 64, 45, 84, 76, 79, 36, 68], total: 586, avg: 65, nins: '3147428953', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2936', name: 'AZIFA MAUDY CIKDIN', grades: [85, 100, 96, 50, 88, 77, 77, 92, 88], total: 753, avg: 84, nins: '0146499554', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2937', name: 'AZKA ALDRIC RIZKY PRATAMA', grades: [54, 100, 100, 65, 96, 83, 81, 96, 100], total: 775, avg: 86, nins: '3143051973', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2938', name: 'CLEO GHANIYYAH PUTRI MARSAID', grades: [65, 68, 84, 85, 88, 77, 75, 84, 80], total: 706, avg: 78, nins: '0157139822', s: 0, i: 0, a: 0, extra: '-' },
+      { nis: '2939', name: 'DAFFASYA DIRGA PUTRA AL VARO', grades: [79, 100, 88, 50, 92, 81, 76, 100, 100], total: 766, avg: 85, nins: '0149584855', s: 0, i: 0, a: 0, extra: '-' },
+      { nis: '2940', name: 'DARRY AZZALFA DZIKRA', grades: [56, 96, 72, 75, 92, 81, 81, 72, 88], total: 713, avg: 79, nins: '3146518005', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2942', name: 'ELVINA AZNI', grades: [49, 68, 72, 45, 76, 77, 77, 72, 68], total: 604, avg: 67, nins: '3142778595', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2943', name: 'FADHIL MUHAMMAD AZHAR', grades: [64, 100, 100, 95, 96, 87, 81, 92, 96], total: 811, avg: 90, nins: '3149225246', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2944', name: 'FAHREZA KHALIFA DZAKY', grades: [73, 100, 88, 90, 96, 85, 79, 96, 72], total: 779, avg: 87, nins: '0149847351', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2946', name: 'HESTI OLIVIA NURJUMIANSYAH', grades: [44, 52, 60, 60, 40, 76, 77, 44, 32], total: 485, avg: 54, nins: '3144655075', s: 3, i: 0, a: 0, extra: '-' },
+      { nis: '3062', name: 'KHUMAIRO APRILIA KASIM', grades: [75, 100, 76, 70, 96, 79, 83, 96, 72], total: 747, avg: 83, nins: '0157235723', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2947', name: 'MALIKA ASSYABIYA RAFIFA', grades: [90, 100, 100, 95, 92, 85, 83, 100, 96], total: 841, avg: 93, nins: '0145538802', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2949', name: 'MUHAMAD BAGAS WICAKSONO', grades: [49, 100, 92, 65, 96, 80, 89, 92, 76], total: 739, avg: 82, nins: '3143669160', s: 0, i: 0, a: 0, extra: '-' },
+      { nis: '2948', name: 'MUHAMMAD ALTHAF EL FARIZA', grades: [49, 84, 76, 80, 92, 76, 75, 88, 80], total: 700, avg: 78, nins: '3145250511', s: 2, i: 0, a: 0, extra: '-' },
+      { nis: '3067', name: 'MUHAMMAD FAHMI', grades: [28, 52, 72, 40, 36, 76, 75, 32, 28], total: 439, avg: 49, nins: '3131157241', s: 0, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2950', name: 'MUKHAMMAD WAHYU KURNIAWAN', grades: [33, 88, 60, 45, 84, 78, 79, 64, 24], total: 555, avg: 62, nins: '3143718628', s: 4, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2951', name: 'RACHEL ZAVANIA', grades: [80, 96, 68, 65, 96, 79, 87, 96, 56], total: 723, avg: 80, nins: '3145536204', s: 0, i: 0, a: 0, extra: '-' },
+      { nis: '2952', name: 'RADHIKA ADITYA SUSANTO', grades: [59, 100, 100, 75, 92, 84, 79, 100, 92], total: 781, avg: 87, nins: '0141551797', s: 2, i: 0, a: 0, extra: '-' },
+      { nis: '2954', name: 'RAFA ADITYA PRATAMA', grades: [64, 100, 92, 80, 96, 82, 77, 88, 100], total: 779, avg: 87, nins: '3156092242', s: 1, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2955', name: 'RAISYA AQILLA AZ ZAHRA', grades: [58, 60, 92, 65, 88, 80, 79, 76, 84], total: 682, avg: 76, nins: '3146794884', s: 2, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2956', name: 'RENDI PUTRA WAHYUDI', grades: [44, 92, 92, 70, 88, 79, 75, 56, 36], total: 632, avg: 70, nins: '3150847382', s: 2, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2957', name: 'SHAKILA AZRA MARDHIYAH', grades: [94, 100, 100, 100, 96, 86, 81, 100, 100], total: 857, avg: 95, nins: '0149076489', s: 2, i: 0, a: 0, extra: 'Pramuka (Baik)' },
+      { nis: '2958', name: 'VAREEL SAPUTRA', grades: [79, 72, 80, 80, 92, 82, 79, 96, 72], total: 732, avg: 81, nins: '3140372633', s: 4, i: 0, a: 0, extra: '-' },
+      { nis: '2870', name: 'YOGA WAHYU DARMAWAN', grades: [44, 56, 68, 70, 56, 80, 81, 60, 56], total: 571, avg: 63, nins: '3122801815', s: 4, i: 0, a: 0, extra: '-' }
+    ];
+
+    // Elemen DOM
+    const loginForm = document.getElementById('login-form');
+    const nisInput = document.getElementById('nis-input');
+    const errorMsg = document.getElementById('error-msg');
+    const errorText = document.getElementById('error-text');
+    const flipCard = document.getElementById('flip-card');
+    const reportContainer = document.getElementById('report-container');
+    const logoutBtn = document.getElementById('logout-btn');
+    const tableBody = document.getElementById('grades-table-body');
+
+    // Fungsi Generate Motivasi
+    function generateMotivationText(grades, studentName) {
+      const excellent = [];
+      const good = [];
+      const improve = [];
+
+      grades.forEach((grade, index) => {
+        if (grade >= 90) excellent.push(SUBJECTS[index]);
+        else if (grade >= 80) good.push(SUBJECTS[index]);
+        else improve.push(SUBJECTS[index]);
+      });
+
+      let text = `Halo, ${studentName}! Pak Rahmat bangga dengan usahamu semester ini. `;
+      
+      if (excellent.length > 0) {
+        text += `🌟 Luar biasa! Pertahankan prestasimu yang gemilang di mata pelajaran ${excellent.join(', ')}. `;
+      }
+      if (good.length > 0) {
+        text += `👍 Sudah bagus! Tingkatkan lagi belajarnya di pelajaran ${good.join(', ')} agar nilainya bisa lebih maksimal ya. `;
+      }
+      if (improve.length > 0) {
+        text += `💪 Yuk, lebih semangat lagi dan jangan pantang menyerah belajarnya di pelajaran ${improve.join(', ')}, Bapak yakin kamu pasti bisa jauh lebih baik! `;
+      }
+
+      text += "Teruslah bersinar dan capai cita-citamu!";
+      return text;
+    }
+
+    // Fungsi Render Tabel Nilai
+    function renderGrades(grades) {
+      tableBody.innerHTML = '';
+      SUBJECTS.forEach((subject, index) => {
+        const grade = grades[index];
+        let gradeColor = "text-slate-700";
+        let gradeBg = "bg-slate-50";
+        
+        if (grade >= 90) { gradeColor = "text-green-700"; gradeBg = "bg-green-100"; }
+        else if (grade >= 80) { gradeColor = "text-blue-700"; gradeBg = "bg-blue-100"; }
+        else if (grade < 75) { gradeColor = "text-orange-700"; gradeBg = "bg-orange-100"; } 
+
+        const row = `
+          <tr class="hover:bg-slate-50 transition-colors border-b last:border-0">
+            <td class="py-3 px-6 text-slate-500">${index + 1}</td>
+            <td class="py-3 px-6 font-medium text-slate-700">${subject}</td>
+            <td class="py-3 px-6 text-center">
+              <span class="inline-block w-12 text-center py-1 rounded-md font-bold ${gradeColor} ${gradeBg}">
+                ${grade}
+              </span>
+            </td>
+          </tr>
+        `;
+        tableBody.insertAdjacentHTML('beforeend', row);
+      });
+    }
+
+    // Event Listener Login
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nisValue = nisInput.value.trim();
+      const student = STUDENTS_DATA.find(s => s.nis === nisValue);
+
+      if (student) {
+        errorMsg.classList.add('hidden');
+        
+        // Memasukkan data ke dalam DOM
+        document.getElementById('student-name').textContent = student.name;
+        document.getElementById('student-nis').textContent = student.nis;
+        document.getElementById('student-nisn').textContent = student.nins;
+        document.getElementById('student-avg').textContent = student.avg;
+        document.getElementById('student-total').textContent = student.total;
+        
+        document.getElementById('absen-s').textContent = student.s;
+        document.getElementById('absen-i').textContent = student.i;
+        document.getElementById('absen-a').textContent = student.a;
+        document.getElementById('ekskul-text').textContent = student.extra;
+        
+        const firstName = student.name.split(' ')[0];
+        document.getElementById('motivation-text').textContent = generateMotivationText(student.grades, firstName);
+        
+        renderGrades(student.grades);
+        
+        // Tampilkan kontainer laporan dan mainkan animasi
+        reportContainer.classList.remove('hidden');
+        setTimeout(() => {
+          flipCard.classList.add('is-flipped');
+        }, 100);
+
+      } else {
+        errorText.textContent = 'NIS tidak ditemukan. Silakan coba lagi.';
+        errorMsg.classList.remove('hidden');
+      }
+    });
+
+    // Event Listener Logout / Tutup
+    logoutBtn.addEventListener('click', function() {
+      flipCard.classList.remove('is-flipped');
+      setTimeout(() => {
+        nisInput.value = '';
+        reportContainer.classList.add('hidden');
+      }, 800); // Tunggu animasi selesai
+    });
+
+    // Fungsi Membuat Latar Belakang Animasi
+    function createBackgroundElements() {
+      const bgContainer = document.getElementById('animated-bg');
+      const icons = ['star', 'book-open', 'graduation-cap'];
+      const colors = ['text-yellow-400', 'text-blue-400', 'text-green-400'];
+      const sizes = [ {min: 10, max: 40}, {min: 20, max: 60}, {min: 15, max: 50} ];
+      const counts = [15, 8, 5];
+
+      icons.forEach((iconName, index) => {
+        for(let i=0; i < counts[index]; i++) {
+          const el = document.createElement('i');
+          el.setAttribute('data-lucide', iconName);
+          
+          const size = Math.random() * (sizes[index].max - sizes[index].min) + sizes[index].min;
+          
+          el.className = `absolute ${colors[index]} floating-anim`;
+          el.style.width = `${size}px`;
+          el.style.height = `${size}px`;
+          el.style.top = `${Math.random() * 100}%`;
+          el.style.left = `${Math.random() * 100}%`;
+          el.style.animationDelay = `${Math.random() * 5}s`;
+          el.style.animationDuration = `${Math.random() * 10 + 10}s`;
+          
+          bgContainer.appendChild(el);
+        }
+      });
+      lucide.createIcons();
+    }
+
+    // Jalankan saat load
+    window.onload = createBackgroundElements;
+
+  </script>
+</body>
+</html>
